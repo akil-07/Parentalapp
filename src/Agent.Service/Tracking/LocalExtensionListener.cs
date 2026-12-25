@@ -17,6 +17,8 @@ public sealed class LocalExtensionListener : IDisposable
     private CancellationTokenSource? _cts;
     private Task? _listenTask;
 
+    public Func<string, string, Task>? OnSnapshotReceived { get; set; }
+
     public LocalExtensionListener(
         LocalBufferStore store,
         string deviceId,
@@ -114,6 +116,17 @@ public sealed class LocalExtensionListener : IDisposable
             else if (ctx.Request.HttpMethod == "POST" && path == "/request-time")
             {
                 _store.SetCursor("pending_time_request", DateTimeOffset.UtcNow.ToString("O"));
+                ctx.Response.StatusCode = 204;
+            }
+            else if (ctx.Request.HttpMethod == "POST" && path == "/snapshot")
+            {
+                using var doc = await JsonDocument.ParseAsync(ctx.Request.InputStream);
+                string img = doc.RootElement.TryGetProperty("imageBase64", out var i) ? i.GetString() ?? "" : "";
+                string proc = doc.RootElement.TryGetProperty("activeProcess", out var p) ? p.GetString() ?? "Desktop" : "Desktop";
+                if (!string.IsNullOrEmpty(img) && OnSnapshotReceived is not null)
+                {
+                    await OnSnapshotReceived(img, proc);
+                }
                 ctx.Response.StatusCode = 204;
             }
             else

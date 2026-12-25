@@ -29,29 +29,44 @@ public sealed class Win32ActiveWindowProvider : IActiveWindowProvider
     public ActiveWindowInfo? GetActiveWindow()
     {
         IntPtr hwnd = GetForegroundWindow();
-        if (hwnd == IntPtr.Zero)
-            return null;
+        if (hwnd != IntPtr.Zero)
+        {
+            _ = GetWindowThreadProcessId(hwnd, out uint pid);
+            if (pid != 0)
+            {
+                try
+                {
+                    using var proc = Process.GetProcessById((int)pid);
+                    var sb = new StringBuilder(512);
+                    int length = GetWindowText(hwnd, sb, sb.Capacity);
+                    string title = length > 0 ? sb.ToString() : string.Empty;
+                    return new ActiveWindowInfo(proc.ProcessName, title);
+                }
+                catch { /* fall through to Session 0 fallback */ }
+            }
+        }
 
-        _ = GetWindowThreadProcessId(hwnd, out uint pid);
-        if (pid == 0)
-            return null;
-
-        string processName;
+        // Session 0 Windows Service fallback: find active interactive window via MainWindowTitle
         try
         {
-            using var proc = Process.GetProcessById((int)pid);
-            processName = proc.ProcessName;
+            foreach (var proc in Process.GetProcesses())
+            {
+                try
+                {
+                    if (proc.SessionId > 0 &&
+                        proc.MainWindowHandle != IntPtr.Zero &&
+                        !string.IsNullOrWhiteSpace(proc.MainWindowTitle))
+                    {
+                        return new ActiveWindowInfo(proc.ProcessName, proc.MainWindowTitle);
+                    }
+                }
+                catch { /* ignore protected process */ }
+                finally { proc.Dispose(); }
+            }
         }
-        catch
-        {
-            return null;
-        }
+        catch { /* ignore */ }
 
-        var sb = new StringBuilder(512);
-        int length = GetWindowText(hwnd, sb, sb.Capacity);
-        string title = length > 0 ? sb.ToString() : string.Empty;
-
-        return new ActiveWindowInfo(processName, title);
+        return null;
     }
 }
 

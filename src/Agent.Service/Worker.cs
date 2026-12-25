@@ -52,6 +52,10 @@ public sealed class Worker : BackgroundService
             state = _store.GetDeviceState(_config.DeviceId);
         }
 
+        _extensionListener.OnSnapshotReceived = async (b64, proc) =>
+        {
+            await _firebase.UploadSnapshotAsync(b64, proc, stoppingToken);
+        };
         _extensionListener.Start();
 
         _logger.LogInformation(
@@ -114,10 +118,18 @@ public sealed class Worker : BackgroundService
                         {
                             if (cmd.CommandType.Equals("SNAPSHOT", StringComparison.OrdinalIgnoreCase))
                             {
-                                string? b64 = ScreenCaptureService.CapturePrimaryScreenBase64Jpeg();
-                                string activeProc = _windowProvider.GetActiveWindow()?.ProcessName ?? "Desktop";
-                                if (b64 is not null)
-                                    await _firebase.UploadSnapshotAsync(b64, activeProc, stoppingToken);
+                                string lockUiPath = Path.Combine(AppContext.BaseDirectory, "Agent.LockUI.exe");
+                                if (OperatingSystem.IsWindows() && File.Exists(lockUiPath) && !Environment.UserInteractive)
+                                {
+                                    SessionLauncher.LaunchInActiveUserSession(lockUiPath, "--capture", _logger);
+                                }
+                                else
+                                {
+                                    string? b64 = ScreenCaptureService.CapturePrimaryScreenBase64Jpeg();
+                                    string activeProc = _windowProvider.GetActiveWindow()?.ProcessName ?? "Desktop";
+                                    if (b64 is not null)
+                                        await _firebase.UploadSnapshotAsync(b64, activeProc, stoppingToken);
+                                }
                             }
                             else
                             {

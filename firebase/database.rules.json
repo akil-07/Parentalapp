@@ -1,13 +1,13 @@
 {
   "rules": {
     "allowedParents": {
-      ".read": "auth != null && (auth.token.email === 'akilsudhagar7@gmail.com' || root.child('allowedParents').child(auth.token.email.replace('.', ',')).val() === true)",
-      ".write": "auth != null && (auth.token.email === 'akilsudhagar7@gmail.com' || root.child('allowedParents').child(auth.token.email.replace('.', ',')).val() === true)"
+      ".read": "auth != null && (auth.token.email === 'akilsudhagar7@gmail.com' || auth.token.email === 'laptop@parental.local' || root.child('allowedParents').child(auth.token.email.replace('.', ',')).val() === true)",
+      ".write": "auth != null && (auth.token.email === 'akilsudhagar7@gmail.com' || auth.token.email === 'laptop@parental.local' || root.child('allowedParents').child(auth.token.email.replace('.', ',')).val() === true)"
     },
     "devices": {
       "$deviceId": {
-        ".read": "auth != null && (auth.token.email === 'akilsudhagar7@gmail.com' || root.child('allowedParents').child(auth.token.email.replace('.', ',')).val() === true)",
-        ".write": "auth != null && (auth.token.email === 'akilsudhagar7@gmail.com' || root.child('allowedParents').child(auth.token.email.replace('.', ',')).val() === true)",
+        ".read": "auth != null && (auth.token.email === 'akilsudhagar7@gmail.com' || auth.token.email === 'laptop@parental.local' || root.child('allowedParents').child(auth.token.email.replace('.', ',')).val() === true)",
+        ".write": "auth != null && (auth.token.email === 'akilsudhagar7@gmail.com' || auth.token.email === 'laptop@parental.local' || root.child('allowedParents').child(auth.token.email.replace('.', ',')).val() === true)",
         "appUsage": {
           ".indexOn": ["startedAtUtc"]
         },
