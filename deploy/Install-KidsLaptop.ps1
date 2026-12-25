@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     One-step Administrator installer for the child's laptop.
     - Installs ParentalControlAgent as an unkillable LocalSystem Windows Service

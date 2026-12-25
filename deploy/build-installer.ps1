@@ -19,7 +19,9 @@ Write-Host "Publishing self-contained win-x64 Agent.LockUI..."
 dotnet publish "$RootDir\src\Agent.LockUI\Agent.LockUI.csproj" -c Release -r win-x64 --self-contained true -o $BinDir
 
 Copy-Item "$PSScriptRoot\Install-KidsLaptop.ps1" "$OutDir\Install-KidsLaptop.ps1" -Force
+Copy-Item "$PSScriptRoot\Install-KidsLaptop.bat" "$OutDir\Install-KidsLaptop.bat" -Force
 Copy-Item "$PSScriptRoot\uninstall-child-laptop.ps1" "$OutDir\Uninstall-KidsLaptop.ps1" -Force
+Copy-Item "$PSScriptRoot\Uninstall-KidsLaptop.bat" "$OutDir\Uninstall-KidsLaptop.bat" -Force
 Copy-Item -Recurse "$RootDir\src\BrowserExtension" "$OutDir\BrowserExtension" -Force
 
 Write-Host ""
