@@ -1,0 +1,9 @@
+{
+  "name": "Guardian — Family Control",
+  "short_name": "Guardian",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#121013",
+  "theme_color": "#121013",
+  "icons": []
+}

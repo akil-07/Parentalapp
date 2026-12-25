@@ -1,0 +1,23 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.db
+*.db-wal
+*.db-shm
+dev-data/
+appsettings.Development.json
+
+# Node / Vite
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+
+# OS / IDE
+.vs/
+.vscode/
+Thumbs.db
+.DS_Store

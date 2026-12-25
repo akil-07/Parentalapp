@@ -1,0 +1,23 @@
+{
+  "rules": {
+    "allowedParents": {
+      ".read": "auth != null && (auth.token.email === 'akilsudhagar7@gmail.com' || root.child('allowedParents').child(auth.token.email.replace('.', ',')).val() === true)",
+      ".write": "auth != null && (auth.token.email === 'akilsudhagar7@gmail.com' || root.child('allowedParents').child(auth.token.email.replace('.', ',')).val() === true)"
+    },
+    "devices": {
+      "$deviceId": {
+        ".read": "auth != null && (auth.token.email === 'akilsudhagar7@gmail.com' || root.child('allowedParents').child(auth.token.email.replace('.', ',')).val() === true)",
+        ".write": "auth != null && (auth.token.email === 'akilsudhagar7@gmail.com' || root.child('allowedParents').child(auth.token.email.replace('.', ',')).val() === true)",
+        "appUsage": {
+          ".indexOn": ["startedAtUtc"]
+        },
+        "browsingHistory": {
+          ".indexOn": ["visitedAtUtc"]
+        },
+        "commands": {
+          ".indexOn": ["executedAtUtc"]
+        }
+      }
+    }
+  }
+}

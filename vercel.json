@@ -1,0 +1,7 @@
+{
+  "buildCommand": "cd src/ParentWeb && npm install && npm run build",
+  "outputDirectory": "src/ParentWeb/dist",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
