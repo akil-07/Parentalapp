@@ -84,7 +84,8 @@ public sealed class LockEnforcer
             try
             {
                 string arg = _config.DevMode ? "--dev" : "--prod";
-                Process.Start(new ProcessStartInfo(lockUiPath, arg) { UseShellExecute = true });
+                if (OperatingSystem.IsWindows())
+                    SessionLauncher.LaunchInActiveUserSession(lockUiPath, arg, _logger);
             }
             catch (Exception ex)
             {

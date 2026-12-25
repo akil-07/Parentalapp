@@ -5,7 +5,8 @@ using Agent.Shared;
 namespace Agent.Service.Tracking;
 
 /// <summary>
-/// Loopback-only HTTP listener receiving real-time URL events from the force-installed browser extension.
+/// Loopback-only HTTP listener receiving real-time URL events from the browser extension
+/// and serving lock/PIN IPC for Agent.LockUI running in the child's desktop session.
 /// </summary>
 public sealed class LocalExtensionListener : IDisposable
 {
@@ -67,7 +68,9 @@ public sealed class LocalExtensionListener : IDisposable
     {
         try
         {
-            if (ctx.Request.HttpMethod == "POST" && ctx.Request.Url?.AbsolutePath == "/history")
+            string path = ctx.Request.Url?.AbsolutePath ?? "";
+
+            if (ctx.Request.HttpMethod == "POST" && path == "/history")
             {
                 using var doc = await JsonDocument.ParseAsync(ctx.Request.InputStream);
                 var root = doc.RootElement;
@@ -92,6 +95,27 @@ public sealed class LocalExtensionListener : IDisposable
 
                 ctx.Response.StatusCode = 204;
             }
+            else if (ctx.Request.HttpMethod == "GET" && path == "/lock-state")
+            {
+                var state = _store.GetDeviceState(_deviceId);
+                await WriteJsonAsync(ctx, 200, new { isLocked = state.IsLocked, lockReason = state.LockReason });
+            }
+            else if (ctx.Request.HttpMethod == "POST" && path == "/verify-pin")
+            {
+                using var doc = await JsonDocument.ParseAsync(ctx.Request.InputStream);
+                string pin = doc.RootElement.TryGetProperty("pin", out var p) ? p.GetString() ?? "" : "";
+                var state = _store.GetDeviceState(_deviceId);
+                bool valid = SecurityHelper.VerifyPin(pin, state.OfflinePinHash);
+                if (valid)
+                    _store.SetLockState(_deviceId, false, null);
+
+                await WriteJsonAsync(ctx, 200, new { valid });
+            }
+            else if (ctx.Request.HttpMethod == "POST" && path == "/request-time")
+            {
+                _store.SetCursor("pending_time_request", DateTimeOffset.UtcNow.ToString("O"));
+                ctx.Response.StatusCode = 204;
+            }
             else
             {
                 ctx.Response.StatusCode = 404;
@@ -105,6 +129,15 @@ public sealed class LocalExtensionListener : IDisposable
         {
             try { ctx.Response.Close(); } catch { /* ignore */ }
         }
+    }
+
+    private static async Task WriteJsonAsync(HttpListenerContext ctx, int statusCode, object payload)
+    {
+        byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(payload);
+        ctx.Response.StatusCode = statusCode;
+        ctx.Response.ContentType = "application/json";
+        ctx.Response.ContentLength64 = bytes.Length;
+        await ctx.Response.OutputStream.WriteAsync(bytes);
     }
 
     public void Dispose()
